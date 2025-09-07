@@ -1,0 +1,6 @@
+node_modules/
+.env
+*.log
+.DS_Store
+samsow-471202-b0572488cdac.json
+client_secret_*.json

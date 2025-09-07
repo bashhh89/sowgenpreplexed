@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SOW Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        textarea { height: 100px; }
+        button { background: #007cba; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #005a87; }
+        .result { margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 SOW Generator</h1>
+    <p>Generate professional Statement of Work documents instantly!</p>
+    
+    <div class="form-group">
+        <label>Client Name:</label>
+        <input type="text" id="clientName" placeholder="ABC Corporation">
+    </div>
+    
+    <div class="form-group">
+        <label>Client Email:</label>
+        <input type="email" id="clientEmail" placeholder="client@company.com">
+    </div>
+    
+    <div class="form-group">
+        <label>Document Title:</label>
+        <input type="text" id="documentTitle" placeholder="Website Development SOW">
+    </div>
+    
+    <div class="form-group">
+        <label>Project Description:</label>
+        <textarea id="projectDescription" placeholder="Website development with e-commerce functionality, user management, and payment integration. Budget: $25,000, Timeline: 8 weeks"></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label>Output Format:</label>
+        <select id="targetType">
+            <option value="docs">Google Docs</option>
+            <option value="sheets">Google Sheets</option>
+        </select>
+    </div>
+    
+    <button onclick="generateSOW()">🎯 Generate SOW</button>
+    
+    <div id="result" class="result" style="display:none;">
+        <h3>✅ SOW Generated Successfully!</h3>
+        <p id="resultMessage"></p>
+        <div id="sowContent" style="max-height: 300px; overflow-y: auto; background: white; padding: 15px; margin-top: 10px; border: 1px solid #ddd;"></div>
+    </div>
+    
+    <script>
+        async function generateSOW() {
+            const button = document.querySelector('button');
+            button.textContent = '⏳ Generating...';
+            button.disabled = true;
+            
+            const data = {
+                workspace_slug: "sow",
+                sow_prompt: document.getElementById('projectDescription').value,
+                target_type: document.getElementById('targetType').value,
+                document_title: document.getElementById('documentTitle').value,
+                client_data: {
+                    name: document.getElementById('clientName').value,
+                    contact: document.getElementById('clientEmail').value
+                }
+            };
+            
+            try {
+                const response = await fetch('http://localhost:3002/generate-sow', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('resultMessage').textContent = result.message;
+                document.getElementById('sowContent').innerHTML = '<pre>' + result.sow_content + '</pre>';
+                
+                if (result.google_result && result.google_result.url) {
+                    document.getElementById('resultMessage').innerHTML += 
+                        '<br><a href="' + result.google_result.url + '" target="_blank">🔗 Open in Google ' + 
+                        result.google_result.type.replace('google_', '').toUpperCase() + '</a>';
+                }
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+            
+            button.textContent = '🎯 Generate SOW';
+            button.disabled = false;
+        }
+    </script>
+</body>
+</html>
